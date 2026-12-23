@@ -43,6 +43,7 @@ export class GLNodeInternal<Uniforms, BufferProps>
 
   override componentWillUnmount() {
     this.context.removeObject(this)
+    this.context.setNeedsDisplay()
   }
 
   override shouldComponentUpdate(
