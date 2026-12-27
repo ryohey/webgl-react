@@ -1,43 +1,12 @@
+import { RectangleBuffer } from "./RectangleBuffer"
 import { rectangleVertex } from "./rectangleGLSL"
-import { InstancedBuffer, Shader } from "../../Shader/Shader"
+import { Shader } from "../../Shader/Shader"
 import {
   uniformMat4,
   uniformVec4,
   uniformPixelRatio,
   uniformFloat,
 } from "../../Shader/Uniform"
-import { VertexArray } from "../../Shader/VertexArray"
-import { IRect } from "../../helpers/geometry"
-import { rectToTriangles } from "../../helpers/polygon"
-
-class RectangleBuffer
-  implements InstancedBuffer<IRect[], "position" | "bounds">
-{
-  private _instanceCount: number = 0
-
-  constructor(readonly vertexArray: VertexArray<"position" | "bounds">) {
-    this.vertexArray.updateBuffer(
-      "position",
-      new Float32Array(rectToTriangles({ x: 0, y: 0, width: 1, height: 1 })),
-    )
-  }
-
-  update(rects: IRect[]) {
-    this.vertexArray.updateBuffer(
-      "bounds",
-      new Float32Array(rects.flatMap((r) => [r.x, r.y, r.width, r.height])),
-    )
-    this._instanceCount = rects.length
-  }
-
-  get vertexCount() {
-    return 6
-  }
-
-  get instanceCount() {
-    return this._instanceCount
-  }
-}
 
 export const RectangleShader = (gl: WebGL2RenderingContext) =>
   new Shader(

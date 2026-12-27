@@ -1,3 +1,4 @@
+import { RectangleBuffer } from "../Rectangles/RectangleBuffer"
 import { borderedVertex, borderedFragment } from "../Rectangles/rectangleGLSL"
 import { Shader } from "../../Shader/Shader"
 import {
@@ -6,7 +7,6 @@ import {
   uniformPixelRatio,
   uniformFloat,
 } from "../../Shader/Uniform"
-import { BorderedCircleBuffer } from "../BorderedCircles/BorderedCircleShader"
 
 export const BorderedRectangleShader = (gl: WebGL2RenderingContext) =>
   new Shader(
@@ -41,5 +41,5 @@ export const BorderedRectangleShader = (gl: WebGL2RenderingContext) =>
       fillColor: uniformVec4(),
       strokeColor: uniformVec4(),
     },
-    (vertexArray) => new BorderedCircleBuffer(vertexArray),
+    (vertexArray) => new RectangleBuffer(vertexArray),
   )
