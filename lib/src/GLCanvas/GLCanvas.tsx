@@ -14,6 +14,7 @@ import { createProjectionMatrix } from "../helpers/createProjectionMatrix"
 import { EventSystemContext } from "../hooks/useEventSystem"
 import { RendererContext } from "../hooks/useRenderer"
 import { TransformContext } from "../hooks/useTransform"
+import { PixelRatioContext, useDevicePixelRatio } from "./pixelRatio"
 import { Renderer } from "../Renderer/Renderer"
 
 export type GLSurfaceProps = Omit<
@@ -257,7 +258,14 @@ export const GLCanvas = forwardRef<HTMLCanvasElement, GLSurfaceProps>(
       [eventSystem, props.onWheel],
     )
 
-    const canvasScale = window.devicePixelRatio
+    const canvasScale = useDevicePixelRatio()
+    const bufferWidth = Math.round(width * canvasScale)
+    const bufferHeight = Math.round(height * canvasScale)
+
+    // Resizing clears the canvas even when all child props are unchanged.
+    useEffect(() => {
+      renderer?.setNeedsDisplay()
+    }, [renderer, bufferWidth, bufferHeight, canvasScale])
 
     const canvasStyle = useMemo(
       () => ({
@@ -274,8 +282,8 @@ export const GLCanvas = forwardRef<HTMLCanvasElement, GLSurfaceProps>(
         <canvas
           {...props}
           ref={canvasRef}
-          width={width * canvasScale}
-          height={height * canvasScale}
+          width={bufferWidth}
+          height={bufferHeight}
           style={canvasStyle}
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
@@ -291,7 +299,9 @@ export const GLCanvas = forwardRef<HTMLCanvasElement, GLSurfaceProps>(
           <RendererContext.Provider value={renderer}>
             <EventSystemContext.Provider value={eventSystem}>
               <TransformContext.Provider value={transform}>
-                {children}
+                <PixelRatioContext.Provider value={canvasScale}>
+                  {children}
+                </PixelRatioContext.Provider>
               </TransformContext.Provider>
             </EventSystemContext.Provider>
           </RendererContext.Provider>

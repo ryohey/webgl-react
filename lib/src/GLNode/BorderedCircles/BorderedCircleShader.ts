@@ -39,7 +39,7 @@ export const BorderedCircleShader = (gl: WebGL2RenderingContext) =>
   new Shader(
     gl,
     `#version 300 es
-      precision lowp float;
+      precision highp float;
       in vec4 position;
       in vec4 bounds;  // x, y, width, height
 
@@ -55,7 +55,7 @@ export const BorderedCircleShader = (gl: WebGL2RenderingContext) =>
       }
     `,
     `#version 300 es
-      precision lowp float;
+      precision highp float;
 
       uniform vec4 fillColor;
       uniform vec4 strokeColor;

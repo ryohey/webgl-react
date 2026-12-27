@@ -1,3 +1,4 @@
+import { uploadPixelRatio } from "../helpers/pixels"
 import { mat4, vec4 } from "gl-matrix"
 import { RenderProperty } from "../Renderer/RenderProperty"
 
@@ -70,4 +71,10 @@ export const uniformFloat = (initialValue: number = 0): UniformDef<number> => ({
   initialValue,
   isEqual: (a, b) => a === b,
   upload: (gl, location, value) => gl.uniform1f(location, value),
+})
+
+export const uniformPixelRatio = (): UniformDef<number> => ({
+  initialValue: 1,
+  isEqual: () => false,
+  upload: uploadPixelRatio,
 })

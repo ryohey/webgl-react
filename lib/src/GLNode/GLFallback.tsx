@@ -1,4 +1,4 @@
-import { useRenderer } from "@ryohey/webgl-react"
+import { useRenderer } from "../hooks/useRenderer"
 import { useMemo } from "react"
 
 export type GLFallbackProps<T extends React.PropsWithChildren<object>> = {
