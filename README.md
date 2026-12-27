@@ -117,6 +117,11 @@ import { GLCanvas } from "@ryohey/webgl-react"
 
 webgl-react provides several optimized shape components for common use cases:
 
+Keep the same `rects` array when only the transform, colors, or draw order
+change. This lets the renderer reuse the uploaded geometry. Pass a new array
+when a rectangle changes. The same rule applies to the `buffer` prop on
+custom `GLNode` components, including objects wrapping typed arrays.
+
 ### Rectangles
 
 Renders solid-filled rectangles with a single color.

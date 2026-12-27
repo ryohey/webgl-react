@@ -1,45 +1,7 @@
-import { IRect } from "../../../helpers/geometry"
-import { rectToTriangleBounds, rectToTriangles } from "../../../helpers/polygon"
+import { RectangleBuffer } from "../Rectangles/RectangleBuffer"
 import { Attrib } from "../../Shader/Attrib"
-import { Shader, ShaderBuffer } from "../../Shader/Shader"
+import { Shader } from "../../Shader/Shader"
 import { uniformMat4, uniformVec4 } from "../../Shader/Uniform"
-
-class BorderedCircleBuffer implements ShaderBuffer<"position" | "bounds"> {
-  private gl: WebGLRenderingContext
-
-  readonly buffers: {
-    position: WebGLBuffer
-    bounds: WebGLBuffer
-  }
-  private _vertexCount: number = 0
-
-  constructor(gl: WebGLRenderingContext) {
-    this.gl = gl
-
-    this.buffers = {
-      position: gl.createBuffer()!,
-      bounds: gl.createBuffer()!,
-    }
-  }
-
-  update(rects: IRect[]) {
-    const { gl } = this
-
-    const positions = rects.flatMap(rectToTriangles)
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.position)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.DYNAMIC_DRAW)
-
-    const bounds = rects.flatMap(rectToTriangleBounds)
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.bounds)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bounds), gl.DYNAMIC_DRAW)
-
-    this._vertexCount = rects.length * 6
-  }
-
-  get vertexCount() {
-    return this._vertexCount
-  }
-}
 
 export const BorderedCircleShader = (gl: WebGLRenderingContext) =>
   new Shader(
@@ -60,9 +22,9 @@ export const BorderedCircleShader = (gl: WebGLRenderingContext) =>
       varying vec2 vPosition;
 
       void main() {
-        gl_Position = uTransform * aVertexPosition;
+        vPosition = aBounds.xy + aVertexPosition.xy * aBounds.zw;
+        gl_Position = uTransform * vec4(vPosition, 0.0, 1.0);
         vBounds = aBounds;
-        vPosition = aVertexPosition.xy;
       }
     `,
     `
@@ -101,5 +63,5 @@ export const BorderedCircleShader = (gl: WebGLRenderingContext) =>
       fillColor: uniformVec4(gl, program, "uFillColor"),
       strokeColor: uniformVec4(gl, program, "uStrokeColor"),
     }),
-    (gl) => new BorderedCircleBuffer(gl),
+    (gl) => new RectangleBuffer(gl),
   )

@@ -25,8 +25,12 @@ export class GLNodeInternal<Uniforms, BufferProps>
   static override contextType = RendererContext
   declare context: React.ContextType<typeof RendererContext>
 
-  override componentDidUpdate() {
-    this.node?.update(this.props.buffer)
+  override componentDidUpdate(
+    previous: Readonly<GLNodeProps<Uniforms, BufferProps>>,
+  ) {
+    if (previous.buffer !== this.props.buffer) {
+      this.node?.update(this.props.buffer)
+    }
     this.context.setNeedsDisplay()
   }
 
