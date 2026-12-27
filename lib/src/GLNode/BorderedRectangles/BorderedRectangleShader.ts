@@ -1,48 +1,32 @@
+import { borderedVertex, borderedFragment } from "../Rectangles/rectangleGLSL"
 import { Shader } from "../../Shader/Shader"
-import { uniformMat4, uniformVec4 } from "../../Shader/Uniform"
+import {
+  uniformMat4,
+  uniformVec4,
+  uniformPixelRatio,
+  uniformFloat,
+} from "../../Shader/Uniform"
 import { BorderedCircleBuffer } from "../BorderedCircles/BorderedCircleShader"
 
 export const BorderedRectangleShader = (gl: WebGL2RenderingContext) =>
   new Shader(
     gl,
     `#version 300 es
-      precision lowp float;
-      in vec4 position;
-      in vec4 bounds;  // x, y, width, height
-
-      uniform mat4 transform;
-      out vec4 vBounds;
-      out vec2 vPosition;
-
-      void main() {
-        vec4 transformedPosition = vec4((position.xy * bounds.zw + bounds.xy), position.zw);
-        gl_Position = transform * transformedPosition;
-        vBounds = bounds;
-        vPosition = transformedPosition.xy;
-      }
+      precision highp float;
+      in vec2 position;
+      in vec4 bounds;
+      out vec4 vEdges;
+      out float vBorder;
+      ${borderedVertex}
     `,
     `#version 300 es
-      precision lowp float;
-
-      uniform vec4 fillColor;
-      uniform vec4 strokeColor;
-
-      in vec4 vBounds;
-      in vec2 vPosition;
-
+      precision highp float;
       out vec4 outColor;
-
+      in vec4 vEdges;
+      in float vBorder;
+      ${borderedFragment}
       void main() {
-        float border = 1.0;
-        float localX = vPosition.x - vBounds.x;
-        float localY = vPosition.y - vBounds.y;
-
-        if ((localX < border) || (localX >= (vBounds.z - border)) || (localY < border) || (localY > (vBounds.w - border))) {
-          // draw outline
-          outColor = strokeColor;
-        } else {
-          outColor = fillColor;
-        }
+        outColor = rectangleColor();
       }
     `,
     {
@@ -51,6 +35,9 @@ export const BorderedRectangleShader = (gl: WebGL2RenderingContext) =>
     },
     {
       transform: uniformMat4(),
+      pixelRatio: uniformPixelRatio(),
+      pixelSnap: uniformFloat(),
+      borderWidth: uniformFloat(1),
       fillColor: uniformVec4(),
       strokeColor: uniformVec4(),
     },

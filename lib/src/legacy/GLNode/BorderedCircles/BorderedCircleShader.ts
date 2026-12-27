@@ -45,7 +45,11 @@ export const BorderedCircleShader = (gl: WebGLRenderingContext) =>
   new Shader(
     gl,
     `
-      precision lowp float;
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
       attribute vec4 aVertexPosition;
 
       // XYZW -> X, Y, Width, Height
@@ -62,7 +66,11 @@ export const BorderedCircleShader = (gl: WebGLRenderingContext) =>
       }
     `,
     `
-      precision lowp float;
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
 
       uniform vec4 uFillColor;
       uniform vec4 uStrokeColor;

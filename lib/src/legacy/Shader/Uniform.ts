@@ -1,3 +1,4 @@
+import { uploadPixelRatio } from "../../helpers/pixels"
 import { mat4, vec4 } from "gl-matrix"
 import { RenderProperty } from "../../Renderer/RenderProperty"
 
@@ -84,4 +85,17 @@ export const uniformFloat = (
     name,
     new RenderProperty<number>(initialValue),
     (gl, location, value) => gl.uniform1f(location, value),
+  )
+
+export const uniformPixelRatio = (
+  gl: WebGLRenderingContext,
+  program: WebGLProgram,
+  name = "pixelRatio",
+) =>
+  new Uniform<number>(
+    gl,
+    program,
+    name,
+    new RenderProperty(1, () => false),
+    uploadPixelRatio,
   )

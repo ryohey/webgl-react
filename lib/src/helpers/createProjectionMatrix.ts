@@ -1,22 +1,10 @@
-import { mat4, vec3 } from "gl-matrix"
+import { mat4 } from "gl-matrix"
 
-export function createProjectionMatrix(canvas: HTMLCanvasElement) {
-  const zNear = 0
-  const zFar = 100.0
-  const transform = mat4.create()
-
-  const scale = canvas.clientWidth / canvas.width
-  mat4.scale(transform, transform, vec3.fromValues(scale, scale, scale))
-
-  mat4.ortho(
-    transform,
-    0,
-    canvas.clientWidth,
-    canvas.clientHeight,
-    0,
-    zNear,
-    zFar,
-  )
-
-  return transform
+export function createProjectionMatrix(
+  canvas: Pick<HTMLCanvasElement, "clientWidth" | "clientHeight">,
+) {
+  // Both rendering and hit testing use CSS pixels. The viewport handles DPR.
+  const { clientWidth, clientHeight } = canvas
+  if (!clientWidth || !clientHeight) return mat4.create()
+  return mat4.ortho(mat4.create(), 0, clientWidth, clientHeight, 0, 0, 100)
 }

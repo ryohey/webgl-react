@@ -33,7 +33,7 @@ webgl-react requires the following peer dependencies:
 npm install react gl-matrix
 ```
 
-- **React**: 16.8+ (hooks support required)
+- **React**: 18.1+
 - **gl-matrix**: For matrix operations and vector math
 
 ## Quick Start Example
@@ -147,9 +147,46 @@ import { BorderedRectangles } from "@ryohey/webgl-react"
   rects={rects}
   fillColor={[0.9, 0.9, 0.9, 1.0]}
   strokeColor={[0.2, 0.2, 0.2, 1.0]}
+  strokeWidth={1}
+  pixelSnap
   zIndex={2}
 />
 ```
+
+### Pixel snapping
+
+Set `pixelSnap` on `Rectangles` or `BorderedRectangles` to keep thin lines
+and borders steady while scrolling. It defaults to `false`. The renderer
+rounds the transformed origin and size independently in drawing buffer pixels.
+Use this for axis-aligned shapes. Rotation and shear skip snapping.
+Leave snapping off for smooth subpixel motion or tiles that share edges.
+
+```tsx
+<Rectangles
+  pixelSnap
+  rects={[{ x: 12.25, y: 0, width: 1, height: 200 }]}
+  color={[1, 1, 1, 1]}
+/>
+```
+
+`BorderedRectangles` accepts `strokeWidth` (default 1, zero disables the
+border). With snapping enabled the stroke stays in screen CSS pixels even
+under scaling. A positive width rounds to at least one device pixel, so a
+1 CSS pixel border uses one pixel at DPR 1.25 and two at DPR 1.5. Without
+snapping the stroke scales with the shape.
+
+`GLCanvas` listens for display resolution and window resize events. Drawing
+coordinates and hit tests stay in CSS pixels when the density changes.
+
+For custom shaders, call `const pixelRatio = usePixelRatio()` inside a
+`GLCanvas` child and pass it in the `GLNode` uniforms. Register
+`pixelRatio: uniformPixelRatio()` in the WebGL 2 shader definition or
+`pixelRatio: uniformPixelRatio(gl, program)` from
+`@ryohey/webgl-react/legacy` for WebGL 1. Interpolate `${pixelCoordinates}`
+into the GLSL after the precision declaration. It declares
+`uniform vec3 pixelRatio` (buffer width, buffer height, DPR) and provides
+`toPixels(vec4 clip)`, `toClip(vec2 pixels)`, and `strokeWidth(float cssWidth)`.
+The helpers assume an orthographic projection and a top-left origin.
 
 ### BorderedCircles
 

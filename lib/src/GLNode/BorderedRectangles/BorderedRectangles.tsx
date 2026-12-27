@@ -1,3 +1,4 @@
+import { usePixelRatio } from "../../GLCanvas/pixelRatio"
 import { vec4 } from "gl-matrix"
 import { FC, useMemo } from "react"
 import { IRect } from "../../helpers/geometry"
@@ -10,6 +11,8 @@ export interface BorderedRectanglesProps {
   rects: IRect[]
   fillColor: vec4
   strokeColor: vec4
+  pixelSnap?: boolean
+  strokeWidth?: number
   zIndex?: number
 }
 
@@ -17,12 +20,22 @@ export const BorderedRectangles: FC<BorderedRectanglesProps> = ({
   rects,
   fillColor,
   strokeColor,
+  pixelSnap = false,
+  strokeWidth = 1,
   zIndex,
 }) => {
   const transform = useTransform()
+  const pixelRatio = usePixelRatio()
   const uniforms = useMemo(
-    () => ({ transform, fillColor, strokeColor }),
-    [transform, fillColor, strokeColor],
+    () => ({
+      transform,
+      fillColor,
+      strokeColor,
+      pixelRatio,
+      pixelSnap: Number(pixelSnap),
+      borderWidth: strokeWidth,
+    }),
+    [transform, fillColor, strokeColor, pixelRatio, pixelSnap, strokeWidth],
   )
 
   return (

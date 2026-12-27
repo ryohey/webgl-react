@@ -55,12 +55,13 @@ export class Renderer {
     const { gl } = this
 
     this.viewSize.value = {
-      width: gl.canvas.width,
-      height: gl.canvas.height,
+      width: gl.drawingBufferWidth,
+      height: gl.drawingBufferHeight,
     }
 
     if (this.viewSize.isDirty) {
-      gl.viewport(0, 0, gl.canvas.width, gl.canvas.height)
+      gl.viewport(0, 0, this.viewSize.value.width, this.viewSize.value.height)
+      this.viewSize.mark()
     }
 
     gl.disable(gl.CULL_FACE)

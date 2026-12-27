@@ -1,63 +1,43 @@
-import { IRect } from "../../../helpers/geometry"
-import { rectToTriangles } from "../../../helpers/polygon"
+import { rectangleVertex } from "../../../GLNode/Rectangles/rectangleGLSL"
 import { Attrib } from "../../Shader/Attrib"
-import { Shader, ShaderBuffer } from "../../Shader/Shader"
-import { uniformMat4, uniformVec4 } from "../../Shader/Uniform"
-
-class SolidRectangleBuffer implements ShaderBuffer<"position"> {
-  private gl: WebGLRenderingContext
-
-  readonly buffers: {
-    position: WebGLBuffer
-  }
-  private _vertexCount: number = 0
-
-  constructor(gl: WebGLRenderingContext) {
-    this.gl = gl
-    this.buffers = { position: gl.createBuffer()! }
-  }
-
-  update(rects: IRect[]) {
-    const { gl } = this
-    const positions = rects.flatMap(rectToTriangles)
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers.position)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.DYNAMIC_DRAW)
-
-    this._vertexCount = rects.length * 6
-  }
-
-  get vertexCount() {
-    return this._vertexCount
-  }
-}
+import { Shader } from "../../Shader/Shader"
+import {
+  uniformFloat,
+  uniformPixelRatio,
+  uniformMat4,
+  uniformVec4,
+} from "../../Shader/Uniform"
+import { RectangleBuffer } from "./RectangleBuffer"
 
 export const SolidRectangleShader = (gl: WebGLRenderingContext) =>
   new Shader(
     gl,
     `
-      precision lowp float;
-      attribute vec4 aVertexPosition;
-      uniform mat4 uTransform;
-
+      precision highp float;
+      attribute vec2 position;
+      attribute vec4 bounds;
+      ${rectangleVertex}
       void main() {
-        gl_Position = uTransform * aVertexPosition;
+        vec2 size;
+        gl_Position = rectanglePosition(position, bounds, size);
       }
     `,
     `
-      precision lowp float;
-
-      uniform vec4 uColor;
-
+      precision mediump float;
+      uniform vec4 color;
       void main() {
-        gl_FragColor = uColor;
+        gl_FragColor = color;
       }
     `,
     (program) => ({
-      position: new Attrib(gl, program, "aVertexPosition", 2),
+      position: new Attrib(gl, program, "position", 2),
+      bounds: new Attrib(gl, program, "bounds", 4),
     }),
     (program) => ({
-      transform: uniformMat4(gl, program, "uTransform"),
-      color: uniformVec4(gl, program, "uColor"),
+      transform: uniformMat4(gl, program, "transform"),
+      pixelRatio: uniformPixelRatio(gl, program, "pixelRatio"),
+      pixelSnap: uniformFloat(gl, program, "pixelSnap"),
+      color: uniformVec4(gl, program, "color"),
     }),
-    (gl) => new SolidRectangleBuffer(gl),
+    (gl) => new RectangleBuffer(gl),
   )

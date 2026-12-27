@@ -1,5 +1,11 @@
+import { rectangleVertex } from "./rectangleGLSL"
 import { InstancedBuffer, Shader } from "../../Shader/Shader"
-import { uniformMat4, uniformVec4 } from "../../Shader/Uniform"
+import {
+  uniformMat4,
+  uniformVec4,
+  uniformPixelRatio,
+  uniformFloat,
+} from "../../Shader/Uniform"
 import { VertexArray } from "../../Shader/VertexArray"
 import { IRect } from "../../helpers/geometry"
 import { rectToTriangles } from "../../helpers/polygon"
@@ -37,24 +43,22 @@ export const RectangleShader = (gl: WebGL2RenderingContext) =>
   new Shader(
     gl,
     `#version 300 es
-    precision lowp float;
-    layout (location = 0) in vec4 position;
-    layout (location = 1) in vec4 bounds; // x, y, width, height
-    uniform mat4 transform;
-
-    void main() {
-      vec4 transformedPosition = vec4((position.xy * bounds.zw + bounds.xy), position.zw);
-      gl_Position = transform * transformedPosition;
-    }
+      precision highp float;
+      in vec2 position;
+      in vec4 bounds;
+      ${rectangleVertex}
+      void main() {
+        vec2 size;
+        gl_Position = rectanglePosition(position, bounds, size);
+      }
     `,
     `#version 300 es
-    precision lowp float;
-    uniform vec4 color;
-    out vec4 outColor;
-
-    void main() {
-      outColor = color;
-    }
+      precision highp float;
+      out vec4 outColor;
+      uniform vec4 color;
+      void main() {
+        outColor = color;
+      }
     `,
     {
       position: { size: 2, type: gl.FLOAT },
@@ -62,6 +66,8 @@ export const RectangleShader = (gl: WebGL2RenderingContext) =>
     },
     {
       transform: uniformMat4(),
+      pixelRatio: uniformPixelRatio(),
+      pixelSnap: uniformFloat(),
       color: uniformVec4(),
     },
     (vertexArray) => new RectangleBuffer(vertexArray),
