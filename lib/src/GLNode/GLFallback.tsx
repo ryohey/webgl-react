@@ -1,5 +1,5 @@
+import { isWebGL2 } from "../helpers/isWebGL2"
 import { useRenderer } from "../hooks/useRenderer"
-import { useMemo } from "react"
 
 export type GLFallbackProps<T extends React.PropsWithChildren<object>> = {
   component: React.FC<T>
@@ -13,16 +13,11 @@ export function GLFallback<T extends React.PropsWithChildren<object>>({
 }: GLFallbackProps<T>) {
   const renderer = useRenderer()
 
-  const isWebGL2 = useMemo(
-    () => renderer?.gl instanceof WebGL2RenderingContext,
-    [renderer],
-  )
-
   if (!renderer) {
     return null
   }
 
-  return isWebGL2 ? (
+  return isWebGL2(renderer.gl) ? (
     <Comp {...(props as unknown as T)} />
   ) : (
     <Fallback {...(props as unknown as T)} />

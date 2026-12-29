@@ -1,4 +1,5 @@
 import { useCallback } from "react"
+import { isWebGL2 } from "../helpers/isWebGL2"
 import { Shader } from "../Shader/Shader"
 import { Shader as LegacyShader } from "../legacy/Shader/Shader"
 import { GLNodeInternal } from "./GLNodeInternal"
@@ -26,7 +27,7 @@ export function GLNode<Uniforms extends {}, Buffer extends {}>({
 }: GLNodeProps<Uniforms, Buffer>) {
   const createRenderNode = useCallback(
     (gl: WebGLRenderingContext | WebGL2RenderingContext) => {
-      if (gl instanceof WebGL2RenderingContext) {
+      if (isWebGL2(gl)) {
         const shader = createShader(gl)
         const buffer = shader.createBuffer()
         return new RenderNode(shader, buffer)
