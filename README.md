@@ -98,6 +98,7 @@ All standard HTML canvas props are supported, plus:
 - **Orthographic Projection**: Sets up screen coordinate system (0,0 at top-left)
 - **Event System Integration**: Provides mouse and pointer event handling for child components
 - **Error Handling**: Graceful fallback when WebGL is not supported
+- **Context Loss Recovery**: Unmounts the children when the browser takes the WebGL context away, and mounts them again once it is restored. Their component state is reset, so keep state that must survive outside of `GLCanvas`
 
 ```tsx
 import { GLCanvas } from "@ryohey/webgl-react"
