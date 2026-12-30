@@ -14,6 +14,7 @@ import { createProjectionMatrix } from "../helpers/createProjectionMatrix"
 import { EventSystemContext } from "../hooks/useEventSystem"
 import { RendererContext } from "../hooks/useRenderer"
 import { TransformContext } from "../hooks/useTransform"
+import { GLContextGuard } from "./GLContextGuard"
 import { PixelRatioContext, useDevicePixelRatio } from "./pixelRatio"
 import { Renderer } from "../Renderer/Renderer"
 
@@ -300,7 +301,7 @@ export const GLCanvas = forwardRef<HTMLCanvasElement, GLSurfaceProps>(
             <EventSystemContext.Provider value={eventSystem}>
               <TransformContext.Provider value={transform}>
                 <PixelRatioContext.Provider value={canvasScale}>
-                  {children}
+                  <GLContextGuard gl={renderer.gl}>{children}</GLContextGuard>
                 </PixelRatioContext.Provider>
               </TransformContext.Provider>
             </EventSystemContext.Provider>
