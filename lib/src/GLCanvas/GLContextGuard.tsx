@@ -10,28 +10,56 @@ import {
 type GL = WebGLRenderingContext | WebGL2RenderingContext
 
 /**
+ * How long to wait for the browser to report a loss after an error. The report
+ * usually takes a few milliseconds.
+ */
+const lossReportTimeout = 2000
+
+/**
  * Nothing can be created on a lost context, so a component that mounts between
  * the loss and its event throws. Without this, React would remove the whole app.
+ *
+ * Right after the graphics process has died, `isContextLost` is still false
+ * while everything already fails. So after any error this draws nothing and
+ * waits for the report, and only throws the error again if there is none.
  */
 class LostContextBoundary extends Component<
   PropsWithChildren<{ gl: GL }>,
-  { error: unknown }
+  { error: unknown; isUnrelated: boolean }
 > {
-  override state: { error: unknown } = { error: null }
+  override state: { error: unknown; isUnrelated: boolean } = {
+    error: null,
+    isUnrelated: false,
+  }
+  private timer: ReturnType<typeof setTimeout> | undefined
 
   static getDerivedStateFromError(error: unknown) {
     return { error }
   }
 
+  override componentDidCatch() {
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => {
+      if (!this.props.gl.isContextLost()) {
+        this.setState({ isUnrelated: true })
+      }
+    }, lossReportTimeout)
+  }
+
+  // GLContextGuard removes this component when the loss is reported
+  override componentWillUnmount() {
+    clearTimeout(this.timer)
+  }
+
   override render(): ReactNode {
-    const { error } = this.state
+    const { error, isUnrelated } = this.state
     if (error === null) {
       return this.props.children
     }
-    if (this.props.gl.isContextLost()) {
-      return null
+    if (isUnrelated) {
+      throw error
     }
-    throw error
+    return null
   }
 }
 

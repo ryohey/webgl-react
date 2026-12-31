@@ -5,11 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GLCanvas } from "./GLCanvas"
 
 let isLost = false
+// The graphics process has died, but the browser has not reported it yet
+let isDead = false
 const onCreate = vi.fn()
 
 const Shape: FC<{ broken?: boolean }> = ({ broken = false }) => {
   useLayoutEffect(() => {
-    if (isLost || broken) {
+    if (isLost || isDead || broken) {
       throw new Error("An error occurred compiling the shaders: null")
     }
     onCreate()
@@ -33,12 +35,15 @@ const dispatch = (type: string) => {
 }
 const restore = () => {
   isLost = false
+  isDead = false
   dispatch("webglcontextrestored")
 }
 
 describe("GLCanvas when its context is lost", () => {
   beforeEach(() => {
+    vi.useFakeTimers()
     isLost = false
+    isDead = false
     onCreate.mockClear()
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
       function (this: HTMLCanvasElement) {
@@ -52,6 +57,7 @@ describe("GLCanvas when its context is lost", () => {
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   it("mounts the content again when the context is restored", () => {
@@ -80,13 +86,34 @@ describe("GLCanvas when its context is lost", () => {
     expect(screen.queryAllByTestId("shape")).toHaveLength(2)
   })
 
-  it("does not hide errors that have another cause", () => {
+  it("survives content that mounts before the browser reports the loss", () => {
+    const { rerender } = render(content(1))
+    isDead = true
+    rerender(content(2))
+    expect(document.querySelector("canvas")).not.toBeNull()
+    expect(screen.queryByTestId("shape")).toBeNull()
+
+    isLost = true
+    dispatch("webglcontextlost")
+    act(() => {
+      vi.runAllTimers()
+    })
+    expect(document.querySelector("canvas")).not.toBeNull()
+
+    restore()
+    expect(screen.queryAllByTestId("shape")).toHaveLength(2)
+  })
+
+  it("throws errors again that have another cause", () => {
+    render(
+      <GLCanvas width={100} height={100}>
+        <Shape broken />
+      </GLCanvas>,
+    )
     expect(() =>
-      render(
-        <GLCanvas width={100} height={100}>
-          <Shape broken />
-        </GLCanvas>,
-      ),
+      act(() => {
+        vi.runAllTimers()
+      }),
     ).toThrow("compiling the shaders")
   })
 })
